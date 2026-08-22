@@ -27,7 +27,7 @@ CLIENT_URL=http://localhost:5173
 Copy `frontend/.env.example` to `frontend/.env`:
 
 ```
-VITE_API_URL=http://localhost:5000
+
 ```
 
 ## Installation
@@ -57,7 +57,7 @@ cd backend
 npm run dev
 ```
 
-Server runs on http://localhost:5000
+
 
 ### 5. Start Frontend Dev Server
 
@@ -66,17 +66,17 @@ cd frontend
 npm run dev
 ```
 
-Frontend runs on http://localhost:5173
+
 
 ## Admin Credentials
 
 ### Admin 1
-- Email: admin1@sweethome.com
-- Password: Admin123
+- Email: ad***1@*******.com
+- Password: Admin***
 
 ### Admin 2
-- Email: admin2@sweethome.com
-- Password: Admin456
+- Email: ad***2@*****.com
+- Password: Admin***
 
 ## Default User Registration
 
