@@ -1,5 +1,7 @@
 import express from 'express';
 import http from 'http';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { Server } from 'socket.io';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -18,14 +20,19 @@ import contactRoutes from './routes/contactRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 connectDB();
 
 const app = express();
 const server = http.createServer(app);
 
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
 const io = new Server(server, {
   cors: {
-    origin: [process.env.CLIENT_URL || 'http://localhost:5173', 'http://localhost:5000'],
+    origin: CLIENT_URL,
     credentials: true,
   },
   transports: ['websocket', 'polling'],
@@ -36,7 +43,7 @@ app.use(morgan('dev'));
 app.use(compression());
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: CLIENT_URL,
     credentials: true,
   })
 );
@@ -54,13 +61,19 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+if (process.env.NODE_ENV === 'production') {
+  const frontendPath = path.join(__dirname, 'dist');
+  app.use(express.static(frontendPath));
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+  });
+}
+
 app.use(errorHandler);
 
 const onlineUsers = new Map();
 
 io.on('connection', (socket) => {
-  console.log(`Socket connected: ${socket.id}`);
-
   socket.on('join-room', (userId) => {
     if (!userId) return;
     onlineUsers.set(userId, socket.id);
@@ -156,7 +169,6 @@ io.on('connection', (socket) => {
       }
     }
     io.emit('online-users', Array.from(onlineUsers.keys()));
-    console.log(`Socket disconnected: ${socket.id}`);
   });
 });
 
