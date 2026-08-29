@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: sweethome
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install && cd ../frontend && npm install && npm run build && cp -r dist ../backend/dist
+    startCommand: cd backend && node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IMAGEKIT_PUBLIC_KEY
+        sync: false
+      - key: IMAGEKIT_PRIVATE_KEY
+        sync: false
+      - key: IMAGEKIT_URL_ENDPOINT
+        sync: false
+      - key: CLIENT_URL
+        fromService:
+          name: sweethome
+          type: web
+          property: url
+      - key: ADMIN_EMAIL_F
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL_S
+        sync: false
+      - key: ADMIN_PASSWORD_S
+        sync: false
+      - key: ADMIN_NAME_S
+        sync: false
