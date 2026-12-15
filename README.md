@@ -1,10 +1,28 @@
-# Sweet Home - MERN Stack Real Estate Website
+# Sweet Home — Full-Stack Real Estate Platform
 
-## Prerequisites
+A modern, full-stack real estate marketplace and property management web application built with the **MERN stack** and **Socket.io**. Sweet Home connects prospective buyers with property administrators through real-time messaging, dynamic search and filtering, infinite scroll discovery, and high-performance media delivery.
+
+## Key Features
+
+- **JWT Authentication & Security:** Session handling via HTTP-only cookies and `bcryptjs`, role-based access control (Admin/User), and server hardening with `Helmet`, `Morgan`, and `Compression`.
+- **Property & Contact CRUD (Admin):** Full create, read, update, and delete workflows for property listings and buyer inquiries.
+- **Search, Filtering & Infinite Scroll:** Fast property discovery with multi-criteria filtering and smooth pagination.
+- **Real-Time Chat & Media Uploads:** Instant messaging via **Socket.io** and image/video uploads powered by **ImageKit**.
+- **Modern UI & Animations:** Responsive layouts built with **Tailwind CSS**, **GSAP**, and **Framer Motion**.
+
+## Tech Stack
+
+- **Frontend:** React 18, Vite, Tailwind CSS, React Router DOM, Axios, Socket.io Client, Framer Motion, GSAP, React Hot Toast, Lucide React, React Icons
+- **Backend:** Node.js, Express.js, Socket.io, JWT, Cookie Parser, bcryptjs, Helmet, Morgan, Compression
+- **Database & Media:** MongoDB, Mongoose ODM, ImageKit SDK
+
+## Getting Started
+
+### Prerequisites
 
 - Node.js (v18 or higher)
-- MongoDB (local or Atlas)
-- ImageKit account (for image/video uploads)
+- MongoDB (local instance or MongoDB Atlas)
+- ImageKit account (for image and video uploads)
 
 ## Environment Variables
 
@@ -27,7 +45,9 @@ CLIENT_URL=http://localhost:5173
 Copy `frontend/.env.example` to `frontend/.env`:
 
 ```
-
+VITE_API_URL=http://localhost:5000/api
+VITE_APP_NAME=Sweet Home
+VITE_APP_URL=http://localhost:5173
 ```
 
 ## Installation
@@ -57,16 +77,12 @@ cd backend
 npm run dev
 ```
 
-
-
 ### 5. Start Frontend Dev Server
 
 ```bash
 cd frontend
 npm run dev
 ```
-
-
 
 ## Admin Credentials
 
@@ -86,39 +102,5 @@ Users can register at `/register` with:
 - Phone Number
 - Password
 
-## Features
 
-- JWT authentication with HTTP-only cookies
-- Role-based access (Admin/User)
-- Property CRUD (Admin only)
-- Contact CRUD (Admin only)
-- Real-time chat with Socket.io
-- Image/video upload with ImageKit
-- GSAP & Framer Motion animations
-- Responsive design
-- Infinite scroll
-- Search & filter
 
-## Tech Stack
-
-### Frontend
-- React 18
-- Vite
-- Tailwind CSS
-- React Router DOM
-- Axios
-- Framer Motion
-- GSAP
-- Socket.io Client
-- React Hot Toast
-- React Icons
-- Lucide React
-
-### Backend
-- Node.js
-- Express.js
-- MongoDB + Mongoose
-- JWT + Cookie Parser + bcryptjs
-- Socket.io
-- ImageKit SDK
-- Helmet + Morgan + Compression
