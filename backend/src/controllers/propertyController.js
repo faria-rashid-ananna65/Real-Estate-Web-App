@@ -1,55 +1,53 @@
 import Property from '../models/Property.js';
 
-// @desc    Get all properties with search, filter, pagination
-// @route   GET /api/properties
 const getProperties = async (req, res, next) => {
   try {
     const { search, category, location, sort, page = 1, limit = 10 } = req.query;
 
-    let query = {};
+    const filter = {};
+    const trimmedSearch = typeof search === 'string' ? search.trim() : '';
+    const trimmedLocation = typeof location === 'string' ? location.trim() : '';
 
-    if (search) {
-      query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { location: { $regex: search, $options: 'i' } },
+    if (trimmedSearch) {
+      filter.$or = [
+        { title: { $regex: trimmedSearch, $options: 'i' } },
+        { location: { $regex: trimmedSearch, $options: 'i' } },
       ];
     }
 
     if (category) {
-      query.category = category;
+      filter.category = category;
     }
 
-    if (location) {
-      query.location = { $regex: location, $options: 'i' };
+    // Separate search and location filters so both can narrow results when used together
+    if (trimmedLocation) {
+      filter.location = { $regex: trimmedLocation, $options: 'i' };
     }
 
-    let sortOption = { createdAt: -1 };
-    if (sort === 'oldest') {
-      sortOption = { createdAt: 1 };
-    }
+    const sortOption = sort === 'oldest' ? { createdAt: 1 } : { createdAt: -1 };
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.max(1, Number(limit) || 10);
+    const skip = (pageNum - 1) * limitNum;
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const total = await Property.countDocuments(query);
+    const total = await Property.countDocuments(filter);
 
-    const properties = await Property.find(query)
+    const properties = await Property.find(filter)
       .sort(sortOption)
       .skip(skip)
-      .limit(Number(limit))
+      .limit(limitNum)
       .populate('postedBy', 'name email');
 
     res.status(200).json({
       properties,
       total,
-      page: Number(page),
-      pages: Math.ceil(total / Number(limit)),
+      page: pageNum,
+      pages: Math.ceil(total / limitNum),
     });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Get single property
-// @route   GET /api/properties/:id
 const getProperty = async (req, res, next) => {
   try {
     const property = await Property.findById(req.params.id).populate(
@@ -67,23 +65,20 @@ const getProperty = async (req, res, next) => {
   }
 };
 
-// @desc    Create property
-// @route   POST /api/properties
 const createProperty = async (req, res, next) => {
   try {
-    const { title, category, description, location, contact, image, video } =
-      req.body;
+    const { title, category, description, location, contact, image, video } = req.body;
 
     if (!title || !category || !description || !location || !contact || !image) {
       return res.status(400).json({ message: 'All required fields must be filled' });
     }
 
     const property = await Property.create({
-      title,
+      title: title.trim(),
       category,
-      description,
-      location,
-      contact,
+      description: description.trim(),
+      location: location.trim(),
+      contact: typeof contact === 'string' ? contact.trim() : contact,
       image,
       video: video || '',
       postedBy: req.user._id,
@@ -95,8 +90,6 @@ const createProperty = async (req, res, next) => {
   }
 };
 
-// @desc    Update property
-// @route   PUT /api/properties/:id
 const updateProperty = async (req, res, next) => {
   try {
     const property = await Property.findById(req.params.id);
@@ -116,8 +109,6 @@ const updateProperty = async (req, res, next) => {
   }
 };
 
-// @desc    Delete property
-// @route   DELETE /api/properties/:id
 const deleteProperty = async (req, res, next) => {
   try {
     const property = await Property.findById(req.params.id);
@@ -126,7 +117,7 @@ const deleteProperty = async (req, res, next) => {
       return res.status(404).json({ message: 'Property not found' });
     }
 
-    await Property.findByIdAndDelete(req.params.id);
+    await property.deleteOne();
     res.status(200).json({ message: 'Property deleted successfully' });
   } catch (error) {
     next(error);

@@ -4,9 +4,12 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Public auth routes
 router.post('/register', register);
 router.post('/login', login);
 router.post('/logout', logout);
+
+// Protected user route
 router.get('/profile', protect, getProfile);
 
 export default router;

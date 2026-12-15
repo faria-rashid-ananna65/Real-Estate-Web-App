@@ -1,14 +1,19 @@
 import User from '../models/User.js';
 import { sendTokenResponse } from '../utils/generateToken.js';
 
-// Hardcoded admin accounts
-const ADMIN_ACCOUNTS = [
-  { email: process.env.ADMIN_EMAIL_F, password: process.env.ADMIN_PASSWORD, name: process.env.ADMIN_NAME },
-  { email: process.env.ADMIN_EMAIL_S, password: process.env.ADMIN_PASSWORD_S, name: process.env.ADMIN_NAME_S },
+const getAdminAccounts = () => [
+  {
+    email: process.env.ADMIN_EMAIL_F?.toLowerCase(),
+    password: process.env.ADMIN_PASSWORD,
+    name: process.env.ADMIN_NAME || 'Admin',
+  },
+  {
+    email: process.env.ADMIN_EMAIL_S?.toLowerCase(),
+    password: process.env.ADMIN_PASSWORD_S,
+    name: process.env.ADMIN_NAME_S || 'Secondary Admin',
+  },
 ];
 
-// @desc    Register a new user
-// @route   POST /api/auth/register
 const register = async (req, res, next) => {
   try {
     const { name, email, phone, password } = req.body;
@@ -17,15 +22,17 @@ const register = async (req, res, next) => {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
+
     if (existingUser) {
       return res.status(400).json({ message: 'Email already registered' });
     }
 
     const user = await User.create({
-      name,
-      email: email.toLowerCase(),
-      phone,
+      name: name.trim(),
+      email: normalizedEmail,
+      phone: phone.trim(),
       password,
     });
 
@@ -35,8 +42,6 @@ const register = async (req, res, next) => {
   }
 };
 
-// @desc    Login user
-// @route   POST /api/auth/login
 const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
@@ -45,26 +50,30 @@ const login = async (req, res, next) => {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
-    // Check hardcoded admin accounts first
-    const adminAccount = ADMIN_ACCOUNTS.find(
-      (a) => a.email === email.toLowerCase() && a.password === password
+    const normalizedEmail = email.trim().toLowerCase();
+
+    // Match env-configured admin accounts before checking regular users
+    const matchedAdmin = getAdminAccounts().find(
+      (acc) => acc.email && acc.email === normalizedEmail && acc.password === password
     );
 
-    if (adminAccount) {
-      let adminUser = await User.findOne({ email: adminAccount.email.toLowerCase() });
+    if (matchedAdmin) {
+      let adminUser = await User.findOne({ email: normalizedEmail });
+
       if (!adminUser) {
         adminUser = await User.create({
-          name: adminAccount.name,
-          email: adminAccount.email.toLowerCase(),
+          name: matchedAdmin.name,
+          email: normalizedEmail,
           phone: '0000000000',
-          password: adminAccount.password,
+          password: matchedAdmin.password,
           role: 'admin',
         });
       }
+
       return sendTokenResponse(adminUser, 200, res);
     }
 
-    const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
     if (!user) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
@@ -80,18 +89,15 @@ const login = async (req, res, next) => {
   }
 };
 
-// @desc    Logout user
-// @route   POST /api/auth/logout
 const logout = (req, res) => {
   res.cookie('token', '', {
     httpOnly: true,
     expires: new Date(0),
   });
+
   res.status(200).json({ message: 'Logged out successfully' });
 };
 
-// @desc    Get user profile
-// @route   GET /api/auth/profile
 const getProfile = async (req, res) => {
   res.status(200).json(req.user);
 };

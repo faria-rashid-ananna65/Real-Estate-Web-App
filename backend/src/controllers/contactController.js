@@ -1,20 +1,17 @@
 import Contact from '../models/Contact.js';
 
-// @desc    Get all contacts
-// @route   GET /api/contacts
 const getContacts = async (req, res, next) => {
   try {
     const contacts = await Contact.find()
       .sort({ createdAt: -1 })
       .populate('postedBy', 'name email');
+
     res.status(200).json(contacts);
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Create contact
-// @route   POST /api/contacts
 const createContact = async (req, res, next) => {
   try {
     const { location, phone, email, socialLinks } = req.body;
@@ -24,9 +21,9 @@ const createContact = async (req, res, next) => {
     }
 
     const contact = await Contact.create({
-      location,
-      phone,
-      email,
+      location: location.trim(),
+      phone: phone.trim(),
+      email: email.trim().toLowerCase(),
       socialLinks: socialLinks || {},
       postedBy: req.user._id,
     });
@@ -37,8 +34,6 @@ const createContact = async (req, res, next) => {
   }
 };
 
-// @desc    Update contact
-// @route   PUT /api/contacts/:id
 const updateContact = async (req, res, next) => {
   try {
     const contact = await Contact.findById(req.params.id);
@@ -58,8 +53,6 @@ const updateContact = async (req, res, next) => {
   }
 };
 
-// @desc    Delete contact
-// @route   DELETE /api/contacts/:id
 const deleteContact = async (req, res, next) => {
   try {
     const contact = await Contact.findById(req.params.id);
@@ -68,7 +61,7 @@ const deleteContact = async (req, res, next) => {
       return res.status(404).json({ message: 'Contact not found' });
     }
 
-    await Contact.findByIdAndDelete(req.params.id);
+    await contact.deleteOne();
     res.status(200).json({ message: 'Contact deleted successfully' });
   } catch (error) {
     next(error);

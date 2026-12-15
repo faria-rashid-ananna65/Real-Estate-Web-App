@@ -2,22 +2,20 @@ import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
 import User from '../models/User.js';
 
-// @desc    Get first admin user
-// @route   GET /api/messages/admin
 const getAdmin = async (req, res, next) => {
   try {
     const admin = await User.findOne({ role: 'admin' }).select('_id name');
+
     if (!admin) {
       return res.status(404).json({ message: 'No admin found' });
     }
+
     res.status(200).json(admin);
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Get or create conversation between two users
-// @route   GET /api/messages/conversation/:userId
 const getOrCreateConversation = async (req, res, next) => {
   try {
     const { userId } = req.params;
@@ -44,8 +42,6 @@ const getOrCreateConversation = async (req, res, next) => {
   }
 };
 
-// @desc    Get all conversations for current user
-// @route   GET /api/messages/conversations
 const getConversations = async (req, res, next) => {
   try {
     const conversations = await Conversation.find({
@@ -60,19 +56,18 @@ const getConversations = async (req, res, next) => {
   }
 };
 
-// @desc    Get messages in a conversation
-// @route   GET /api/messages/:conversationId
 const getMessages = async (req, res, next) => {
   try {
-    const messages = await Message.find({
-      conversation: req.params.conversationId,
-    })
+    const { conversationId } = req.params;
+
+    const messages = await Message.find({ conversation: conversationId })
       .sort({ createdAt: 1 })
       .populate('sender', 'name avatar');
 
+    // Mark incoming messages in this thread as read once opened
     await Message.updateMany(
       {
-        conversation: req.params.conversationId,
+        conversation: conversationId,
         sender: { $ne: req.user._id },
         read: false,
       },
@@ -85,8 +80,6 @@ const getMessages = async (req, res, next) => {
   }
 };
 
-// @desc    Send a message
-// @route   POST /api/messages
 const sendMessage = async (req, res, next) => {
   try {
     const { conversationId, text, image, video } = req.body;
@@ -95,16 +88,20 @@ const sendMessage = async (req, res, next) => {
       return res.status(400).json({ message: 'Conversation ID is required' });
     }
 
+    const cleanText = typeof text === 'string' ? text.trim() : '';
+
     const message = await Message.create({
       conversation: conversationId,
       sender: req.user._id,
-      text: text || '',
+      text: cleanText,
       image: image || '',
       video: video || '',
     });
 
+    const previewText = cleanText || (image ? '[Image]' : video ? '[Video]' : '');
+
     await Conversation.findByIdAndUpdate(conversationId, {
-      lastMessage: text || (image ? '[Image]' : '[Video]'),
+      lastMessage: previewText,
       lastMessageAt: new Date(),
     });
 
@@ -119,8 +116,6 @@ const sendMessage = async (req, res, next) => {
   }
 };
 
-// @desc    Get unread count
-// @route   GET /api/messages/unread/:conversationId
 const getUnreadCount = async (req, res, next) => {
   try {
     const count = await Message.countDocuments({
@@ -128,6 +123,7 @@ const getUnreadCount = async (req, res, next) => {
       sender: { $ne: req.user._id },
       read: false,
     });
+
     res.status(200).json({ count });
   } catch (error) {
     next(error);
