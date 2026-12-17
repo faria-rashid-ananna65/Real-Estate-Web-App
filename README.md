@@ -35,41 +35,41 @@ Website Screenshots
 - ImageKit account (for image and video uploads)
 
 
-Real Estate/
-├── 📦 backend/                    # Express.js + MongoDB + Socket.io Server
-│   ├── 📂 config/                 # Database & ImageKit configuration (db.js)
-│   ├── 📂 controllers/            # Request handlers & business logic
-│   ├── 📂 middleware/             # Auth & error handling (errorHandler.js)
-│   ├── 📂 models/                 # Mongoose schemas (Message, Conversation, etc.)
-│   ├── 📂 routes/                 # REST API route definitions
-│   ├── 📂 utils/                  # Reusable helper functions
-│   ├── 📄 server.js               # Main entry point (API + Socket.io + Dist)
-│   ├── 📄 package.json            # Backend dependencies & scripts
-│   └── 📄 .env.example            # Environment variable template
-│
-├── 🎨 frontend/                   # React 18 + Vite + Tailwind CSS Client
-│   ├── 📂 public/                 # Static public assets
-│   ├── 📂 src/
-│   │   ├── 📂 components/         # Reusable UI components
-│   │   ├── 📂 contexts/           # Global state (React Context)
-│   │   ├── 📂 hooks/              # Custom React hooks
-│   │   ├── 📂 layouts/            # Page layout wrappers
-│   │   ├── 📂 pages/              # Route-level page views
-│   │   ├── 📂 services/           # Axios API communication layer
-│   │   └── 📂 utils/              # Frontend helper utilities
-│   ├── 📄 index.html              # HTML entry point & SEO metadata
-│   ├── 📄 tailwind.config.js      # Custom theme & Tailwind config
-│   ├── 📄 postcss.config.js       # PostCSS configuration
-│   ├── 📄 vite.config.js          # Vite config with API & Socket.io proxy
-│   ├── 📄 package.json            # Frontend dependencies & scripts
-│   └── 📄 .env.example            # Frontend env template
-│
-├── 📄 package.json                # Root build & start scripts
-├── 📄 render.yaml                 # Render cloud deployment blueprint
-├── 📄 .gitignore                  # Ignored files & secrets
-└── 📄 README.md                   # Project documentation
+## 📁 Project Architecture
 
----
+```text
+Real Estate/
+├── backend/
+│   ├── config/              # Database & ImageKit configuration (db.js)
+│   ├── controllers/         # Request handlers & business logic
+│   ├── middleware/          # Auth & centralized errorHandler.js
+│   ├── models/              # Mongoose schemas (Message, Conversation, etc.)
+│   ├── routes/              # Express route definitions
+│   ├── utils/               # Helper utilities
+│   ├── server.js            # Entry point (Express, Socket.io & static dist serving)
+│   ├── package.json
+│   └── .env.example
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/      # Reusable UI components
+│   │   ├── contexts/        # React Context providers
+│   │   ├── hooks/           # Custom React hooks
+│   │   ├── layouts/         # Page layout wrappers
+│   │   ├── pages/           # Application pages/views
+│   │   ├── services/        # Axios / API service layer
+│   │   └── utils/           # Frontend helper utilities
+│   ├── index.html
+│   ├── tailwind.config.js
+│   ├── postcss.config.js
+│   ├── vite.config.js
+│   ├── package.json
+│   └── .env.example
+├── package.json             # Root build & start scripts
+├── render.yaml              # Render deployment configuration
+├── .gitignore
+└── README.md
+```
 
   ## 🔌 API Endpoints
 
