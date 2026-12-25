@@ -13,11 +13,19 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+ useEffect(() => {
+    setEmail('');
+    setPassword('');
+    setShowPassword(false);
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
       const user = await login(email, password);
+      setEmail('');
+      setPassword('');
       if (user.role === 'admin') {
         navigate('/admin');
       } else {
@@ -25,6 +33,7 @@ const Login = () => {
       }
     } catch (error) {
       toast.error(error.response?.data?.message || 'Login failed');
+      setPassword(''); // Optional: fail korle shudhu password clear
     } finally {
       setLoading(false);
     }
@@ -50,7 +59,7 @@ const Login = () => {
         </div>
 
         <div className="bg-dark-900 border border-primary-900/20 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} autoComplete='off' className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
                 Email
@@ -60,6 +69,7 @@ const Login = () => {
                 <input
                   type="email"
                   value={email}
+                  autoComplete="off"
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   className="w-full bg-dark-800 border border-primary-900/30 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-600 transition-colors"
@@ -77,6 +87,7 @@ const Login = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
+                  autoComplete="new-password"
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full bg-dark-800 border border-primary-900/30 rounded-xl pl-10 pr-12 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-600 transition-colors"
