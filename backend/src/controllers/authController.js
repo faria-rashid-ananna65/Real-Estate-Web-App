@@ -63,6 +63,7 @@ const login = async (req, res, next) => {
         adminUser = await User.create({
           name: matchedAdmin.name,
           email: normalizedEmail,
+          phone: '0000000000',
           password: matchedAdmin.password,
           role: 'admin',
         });
