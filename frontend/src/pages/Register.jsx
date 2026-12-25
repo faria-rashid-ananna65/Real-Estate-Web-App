@@ -6,16 +6,23 @@ import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 const Register = () => {
-  const [formData, setFormData] = useState({
+  const initialFormState = {
     name: '',
     email: '',
-    phone: '',
     password: '',
-  });
+  };
+
+  const [formData, setFormData] = useState(initialFormState);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
+
+
+  useEffect(() => {
+    setFormData(initialFormState);
+    setShowPassword(false);
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,9 +35,9 @@ const Register = () => {
       await register({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
         password: formData.password,
       });
+      setFormData(initialFormState);
       navigate('/');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed');
@@ -59,7 +66,7 @@ const Register = () => {
         </div>
 
         <div className="bg-dark-900 border border-primary-900/20 rounded-2xl p-8">
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-300 mb-2">
                 Full Name
@@ -69,6 +76,7 @@ const Register = () => {
                 <input
                   type="text"
                   name="name"
+                  autoComplete="off"
                   value={formData.name}
                   onChange={handleChange}
                   required
@@ -87,29 +95,12 @@ const Register = () => {
                 <input
                   type="email"
                   name="email"
+                  autoComplete="off"
                   value={formData.email}
                   onChange={handleChange}
                   required
                   className="w-full bg-dark-800 border border-primary-900/30 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-600 transition-colors"
                   placeholder="Enter your email"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Phone Number
-              </label>
-              <div className="relative">
-                <FiPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                <input
-                  type="tel"
-                  name="phone"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  required
-                  className="w-full bg-dark-800 border border-primary-900/30 rounded-xl pl-10 pr-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary-600 transition-colors"
-                  placeholder="Enter your phone number"
                 />
               </div>
             </div>
@@ -123,6 +114,7 @@ const Register = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  autoComplete="new-password"
                   value={formData.password}
                   onChange={handleChange}
                   required
