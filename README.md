@@ -7,9 +7,25 @@ A modern, full-stack real estate marketplace and property management web applica
 [![Stack](https://img.shields.io/badge/Stack-MERN-339933?style=for-the-badge&logo=mongodb&logoColor=white)](#tech-stack)
 
 Website Screenshots
-![Homepage Screenshot](./screenshots/home.png)
-![Menu & Cart](./screenshots/menu.png)
-![Admin Dashboard](./screenshots/admin.png)
+![Homepage Screenshot](./screenshot/Home.png)
+![Landpage Screenshot](./screenshot/Login.png)
+![Messagepage Screenshot](./screenshot/Message.png)
+![Edit_Profilepage Screenshot](./screenshot/Edit_Profile.png)
+![Admin Chatpage](./screenshot/Admin_chat.png)
+![Admin Property Addpage](./screenshot/Admin_Add.png)
+
+
+## Demo Credentials
+
+To test the application without creating a new account, you can use the following demo accounts:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@example.com` | `Admin1234` |
+| **User** | `user@example.com` | `User1234` |
+
+> **Note:** Please avoid deleting existing demo properties or changing demo account passwords.
+
 ---
 
 ## Key Features
@@ -40,13 +56,15 @@ Website Screenshots
 ```text
 Real Estate/
 ├── backend/
-│   ├── config/              # Database & ImageKit configuration (db.js)
-│   ├── controllers/         # Request handlers & business logic
-│   ├── middleware/          # Auth & centralized errorHandler.js
-│   ├── models/              # Mongoose schemas (Message, Conversation, etc.)
-│   ├── routes/              # Express route definitions
-│   ├── utils/               # Helper utilities
-│   ├── server.js            # Entry point (Express, Socket.io & static dist serving)
+│   ├── src/
+│   │   ├── config/              # Database & ImageKit configuration (db.js)
+│   │   ├── controllers/         # Request handlers & business logic
+│   │   ├── middleware/          # Auth & centralized errorHandler.js
+│   │   ├── models/              # Mongoose schemas (Message, Conversation, etc.)
+│   │   ├── routes/              # Express route definitions
+│   │   ├── utils/               # Helper utilities
+│   │   └── app.js               # Express app setup
+│   ├── server.js                # Entry point (Express, Socket.io & static dist serving)
 │   ├── package.json
 │   └── .env.example
 ├── frontend/
