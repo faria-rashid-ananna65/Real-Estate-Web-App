@@ -16,9 +16,9 @@ const getAdminAccounts = () => [
 
 const register = async (req, res, next) => {
   try {
-    const { name, email, phone, password } = req.body;
+    const { name, email, password } = req.body;
 
-    if (!name || !email || !phone || !password) {
+    if (!name || !email || !password) {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
@@ -32,7 +32,6 @@ const register = async (req, res, next) => {
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
-      phone: phone.trim(),
       password,
     });
 
@@ -64,7 +63,6 @@ const login = async (req, res, next) => {
         adminUser = await User.create({
           name: matchedAdmin.name,
           email: normalizedEmail,
-          phone: '0000000000',
           password: matchedAdmin.password,
           role: 'admin',
         });
