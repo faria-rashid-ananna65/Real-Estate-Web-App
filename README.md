@@ -21,8 +21,8 @@ To test the application without creating a new account, you can use the followin
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `admin@example.com` | `Admin1234` |
-| **User** | `user@example.com` | `User1234` |
+| **Admin** | `admin1@gmail.com` | `admin123` |
+| **User** | `demo1@.com` | `demo123` |
 
 > **Note:** Please avoid deleting existing demo properties or changing demo account passwords.
 
